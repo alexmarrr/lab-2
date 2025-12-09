@@ -1,0 +1,74 @@
+```py
+import urllib.request
+import re
+
+class MyFile:
+    def __init__(self, path, mode):
+        self.path = path
+        self.mode = mode
+    
+    def read(self):
+        try:
+            with open(self.path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except:
+            return "Ошибка: не удалось прочитать файл"
+    
+    def write(self, text):
+        if self.mode == 'write':
+            try:
+                with open(self.path, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                return "Записано успешно"
+            except:
+                return "Ошибка: не удалось записать в файл"
+        elif self.mode == 'append':
+            try:
+                with open(self.path, 'a', encoding='utf-8') as f:
+                    f.write(text)
+                return "Добавлено успешно"
+            except:
+                return "Ошибка: не удалось добавить в файл"
+        else:
+            return "Ошибка: неверный режим для записи"
+    
+    def read_url(self):
+        if self.mode != 'url':
+            return "Ошибка: используйте режим 'url'"
+        
+        try:
+            url = self.path
+            if not url.startswith(('http://', 'https://')):
+                url = 'https://' + url
+            
+            with urllib.request.urlopen(url, timeout=5) as response:
+                return response.read().decode('utf-8')
+        except:
+            return "Ошибка: не удалось прочитать URL"
+    
+    def count_urls(self):
+        if self.mode != 'url':
+            return "Ошибка: используйте режим 'url'"
+        
+        content = self.read_url()
+        if content.startswith("Ошибка"):
+            return content  # возвращаем сообщение об ошибке
+        
+        urls = re.findall(r'https?://', content)
+        return len(urls)
+    
+    def write_url(self, filename):
+        if self.mode != 'url':
+            return "Ошибка: используйте режим 'url'"
+        
+        content = self.read_url()
+        if content.startswith("Ошибка"):
+            return content  # возвращаем сообщение об ошибке
+        
+        try:
+            with open(filename, 'w', encoding='utf-8') as f:
+                f.write(content)
+            return "Сохранено успешно"
+        except:
+            return "Ошибка: не удалось сохранить в файл"
+  ```
