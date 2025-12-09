@@ -1,0 +1,76 @@
+```py 
+import csv
+import urllib.request
+import io
+from datetime import datetime
+import matplotlib.pyplot as plt
+
+url = "https://raw.githubusercontent.com/dm-fedorov/python_basic/master/data/opendata.stat"
+
+try:
+    # загрузка файла
+    response = urllib.request.urlopen(url)
+    data = response.read().decode("utf-8")
+
+    # чтение CSV
+    rows = list(csv.reader(io.StringIO(data), delimiter=","))
+
+except Exception as e:
+    print("Ошибка загрузки или чтения файла:", e)
+    exit()
+
+# проверка заголовков
+header = rows[0]
+print("Заголовки:", header)
+
+region = "Забайкальский край"
+year = 2018
+
+dates = []
+values = []
+
+# поиск данных
+for row in rows[1:]:
+    try:
+        name, reg, date_str, value_str = row
+
+        # фильтр по региону
+        if reg != region:
+            continue
+
+        # фильтр по году
+        date = datetime.strptime(date_str, "%Y-%m-%d")
+        if date.year != year:
+            continue
+
+        # фильтр по показателю "пенсия"
+        if "пенси" not in name.lower():
+            continue
+
+        value = float(value_str.replace(",", "."))
+
+        dates.append(date)
+        values.append(value)
+
+    except:
+        # если какая-то строка битая — пропускаем
+        continue
+
+# проверка данных
+if not values:
+    print("Нет данных о пенсии за 2018 год для региона:", region)
+    exit()
+
+# среднее значение
+average = sum(values) / len(values)
+print(f"Средняя пенсия в {region} за {year}: {average:.2f} руб.")
+
+# график
+plt.plot(dates, values, marker="o")
+plt.title(f"Пенсия в {region} в {year} году")
+plt.xlabel("Месяц")
+plt.ylabel("Пенсия, руб.")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+```
